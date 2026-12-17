@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from metricguard.catalog.models import QueryRequest
 from metricguard.catalog.builders import BUILDERS
+from metricguard.catalog.models import QueryRequest
 from metricguard.policy.ast_rules import review
 
 SEP = ("2026-09-01", "2026-09-30")
@@ -47,14 +47,16 @@ def test_dimension_fallback_is_explained(gw):
 
 @pytest.mark.parametrize("metric", sorted(BUILDERS))
 def test_every_metric_runs_in_strict_mode(gw, metric):
-    from metricguard.catalog.loader import load_catalog
     from pathlib import Path
 
+    from metricguard.catalog.loader import load_catalog
+    from metricguard.nl2sql.verifier import verify
+
     specs = load_catalog(Path(__file__).resolve().parents[1] / "catalog" / "metrics")
-    spec = specs[metric]
     sql, params = BUILDERS[metric](None, *SEP)
     verdict = review(sql)
     assert verdict.ok, (metric, verdict.findings)
+    assert verify(sql, specs[metric]) == [], metric
 
 
 def test_exploratory_valid_sql_runs(gw):
@@ -104,8 +106,9 @@ def test_exploratory_requires_sql(gw):
 
 def test_audit_trail_is_written(gw, tmp_path):
     audit = tmp_path / "audit.jsonl"
-    from metricguard.gateway import Gateway
     from pathlib import Path
+
+    from metricguard.gateway import Gateway
 
     root = Path(__file__).resolve().parents[1]
     g = Gateway(root / "catalog" / "metrics", root / "data" / "fixtures", audit)

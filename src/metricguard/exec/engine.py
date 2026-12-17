@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import duckdb
 
@@ -60,7 +61,7 @@ class Engine:
 
         truncated = len(fetched) > self.max_rows
         fetched = fetched[: self.max_rows]
-        rows = [dict(zip(columns, row)) for row in fetched]
+        rows = [dict(zip(columns, row, strict=True)) for row in fetched]
         return ExecResult(
             ok=True,
             columns=columns,

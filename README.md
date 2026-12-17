@@ -103,7 +103,7 @@ python evals/run.py
 对抗集覆盖手机号、身份证、`SELECT *`、DELETE、UPDATE、DROP、多语句、缺时间过滤、越权表、无 ON 的 JOIN。
 
 ```bash
-python -m pytest    # 40 passed
+python -m pytest    # 41 passed
 ```
 
 ---
@@ -160,7 +160,7 @@ metricguard/
 │   └── web/index.html
 ├── data/fixtures/             # 合成数据（8,000 会员 / 23,697 订单）
 ├── evals/                     # 40 个用例 + 报告
-├── tests/                     # 40 个测试
+├── tests/                     # 41 个测试
 └── docs/                      # 口径 / 安全 / 决策记录
 ```
 

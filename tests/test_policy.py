@@ -1,5 +1,3 @@
-import pytest
-
 from metricguard.policy.ast_rules import review
 from metricguard.policy.pii import mask_id_card, mask_phone, mask_rows
 
@@ -26,7 +24,7 @@ def test_select_star_is_blocked_but_count_star_is_not():
 
 
 def test_pii_column_is_blocked():
-    verdict = review(f"SELECT phone FROM members WHERE CAST(register_date AS DATE) BETWEEN '2026-09-01' AND '2026-09-30'")
+    verdict = review("SELECT phone FROM members WHERE CAST(register_date AS DATE) BETWEEN '2026-09-01' AND '2026-09-30'")
     assert "pii_column" in verdict.codes
 
 
@@ -47,6 +45,12 @@ def test_join_without_condition_is_blocked():
     assert "join_without_condition" in verdict.codes
 
 
+def test_explicit_cross_join_is_blocked():
+    verdict = review(f"SELECT COUNT(*) AS v FROM orders CROSS JOIN members WHERE {WINDOW}")
+    assert not verdict.ok
+    assert "join_without_condition" in verdict.codes
+
+
 def test_unbounded_scan_is_blocked():
     verdict = review(f"SELECT order_id FROM orders WHERE {WINDOW}")
     assert "unbounded_scan" in verdict.codes
@@ -56,7 +60,7 @@ def test_valid_query_passes():
     sql = (
         "SELECT o.channel AS k, SUM(o.paid_amount) AS v "
         "FROM orders o JOIN members m ON o.member_id = m.member_id "
-        f"WHERE o.status <> 'refunded' AND CAST(o.order_time AS DATE) "
+        "WHERE o.status <> 'refunded' AND CAST(o.order_time AS DATE) "
         "BETWEEN '2026-09-01' AND '2026-09-30' GROUP BY 1"
     )
     verdict = review(sql)

@@ -10,7 +10,8 @@ requested, then `v` (value). That keeps `GROUP BY 1` unambiguous.
 
 from __future__ import annotations
 
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 DimMap = dict[str, str]
 

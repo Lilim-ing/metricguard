@@ -147,10 +147,15 @@ def review(
 
     for join in tree.find_all(exp.Join):
         kind = (join.args.get("kind") or "").upper()
-        if kind in {"CROSS", "OUTER"}:
-            findings.append(Finding("cartesian_join", f"{kind} JOIN 被禁止"))
-        elif join.args.get("on") is None and join.args.get("using") is None:
+        has_condition = join.args.get("on") is not None or join.args.get("using") is not None
+        # Newer sqlglot versions parse a bare `JOIN t` (no ON/USING) as a CROSS
+        # join, so classify by the missing condition first. That keeps the
+        # finding code stable across parser versions; a CROSS/OUTER join that
+        # somehow carries a condition is still rejected separately.
+        if not has_condition:
             findings.append(Finding("join_without_condition", "JOIN 必须带 ON/USING"))
+        elif kind in {"CROSS", "OUTER"}:
+            findings.append(Finding("cartesian_join", f"{kind} JOIN 被禁止"))
 
     if require_time_filter and not _has_time_filter(tree):
         findings.append(
